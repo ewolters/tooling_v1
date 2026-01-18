@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-drift"
+version = "0.1.0"
+description = "Detect architectural entropy over time - track silent decay in codebases"
+requires-python = ">=3.11"
+dependencies = [
+    "juniperware[cli]",
+]
+
+[project.scripts]
+juniper-drift = "juniper_drift.cli:app"
+
+[tool.setuptools]
+packages = ["juniper_drift", "juniper_drift.analyzers"]

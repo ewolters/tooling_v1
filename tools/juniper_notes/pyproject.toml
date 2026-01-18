@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-notes"
+version = "0.1.0"
+description = "Structured artifact system for institutional memory - notes, debt, logs, decisions"
+requires-python = ">=3.11"
+dependencies = [
+    "juniperware[cli,db]",
+]
+
+[project.scripts]
+juniper-notes = "juniper_notes.cli:app"
+
+[tool.setuptools]
+packages = ["juniper_notes"]

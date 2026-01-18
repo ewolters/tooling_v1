@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-audit"
+version = "0.1.0"
+description = "Repository audit tool - structural census for codebases"
+requires-python = ">=3.11"
+dependencies = [
+    "juniperware[cli]",
+]
+
+[project.scripts]
+juniper-audit = "juniper_audit.cli:app"
+
+[tool.setuptools]
+packages = ["juniper_audit", "juniper_audit.scanners", "juniper_audit.rules", "juniper_audit.reporters"]

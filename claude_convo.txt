@@ -1,0 +1,4402 @@
+I just quit my job (I'm doing consulting it's all good) but I'd like to start building some python tooling for myself. It's operational excellence so I'd like to discuss some tools we can build together.
+
+Congrats on the move to consulting! Happy to help you build out some Python tooling for operational excellence.
+
+To get started, what kinds of problems are you looking to solve? Here are some common areas where ops tooling shines:
+
+Time/Project Tracking
+
+Billable hours tracking
+Project time allocation
+Client reporting
+Automation
+
+Invoice generation
+Contract/document templating
+Email/communication workflows
+Monitoring & Reporting
+
+System health dashboards
+Client infrastructure monitoring
+Automated status reports
+Data Management
+
+Client data organization
+Knowledge base/documentation
+Expense tracking
+DevOps/Infrastructure
+
+Deployment scripts
+Environment management
+Backup automation
+What's top of mind for you? Or if you have specific pain points from your previous role that you'd like to automate away, I'm all ears.
+
+The first project is a big 5S project -- I'm working on devops projects too so we'll need both!
+
+Nice! 5S (Sort, Set in Order, Shine, Standardize, Sustain) applied to both physical/operational spaces and DevOps workflows is a solid foundation for a consulting practice.
+
+Let's break this down:
+
+Physical/Operational 5S Tooling
+
+Audit checklists and scoring systems
+Photo documentation tracking (before/after)
+Non-conformance logging
+Scheduling for recurring audits
+Progress dashboards and reports for clients
+DevOps 5S Tooling
+
+Repository hygiene audits (stale branches, unused code)
+Infrastructure inventory (what's running, what's orphaned)
+Documentation coverage tracking
+Configuration drift detection
+Dependency audits (outdated packages, vulnerabilities)
+Some questions to help narrow down where to start:
+
+For the 5S project - Are you running audits for clients? Do you need to track multiple sites/areas? What's your current process (spreadsheets, paper, nothing yet)?
+
+For DevOps - What's the stack you're typically working with? (AWS/Azure/GCP, Kubernetes, Terraform, etc.)
+
+Integration needs - Do you want standalone CLI tools, a web dashboard, or both? Any existing systems to integrate with?
+
+What would give you the most immediate value?
+
+DevOps -- I've been using Django but haven't settled on a stack. We should do that
+
+Good call on settling the stack first. Django is solid but might be overkill depending on what you're building.
+
+Let's think through your needs:
+
+Django makes sense if you need:
+
+Multi-user auth with roles/permissions
+Admin interface out of the box
+Complex relational data models
+ORM for heavy database work
+Lighter alternatives:
+
+Stack	Good For
+FastAPI + SQLModel	APIs, async operations, CLI tools that grow into services
+Flask + SQLAlchemy	Simple web UIs, quick prototypes
+Typer + Rich	Pure CLI tools with nice output
+Textual	Terminal-based dashboards/TUIs
+Questions to decide:
+
+Who's the user? Just you? Clients? Teams?
+
+Interface preference? CLI tools you chain together, web dashboards, or both?
+
+Deployment model? Run locally, self-hosted for clients, SaaS eventually?
+
+Data persistence? SQLite for simplicity, Postgres for scale, or maybe just files/configs?
+
+My instinct for a solo consultant doing DevOps:
+
+Typer + Rich for CLI tools (fast to build, easy to use)
+FastAPI when you need a web API or dashboard
+SQLite to start, migrate to Postgres if needed
+What's your gut telling you? And what's the first DevOps 5S tool you want to build?
+
+Users would mostly be me for now but will scale to users (full apps and SaaS/OS eventually)
+Both! I have no UI preference right now but I like actual UIs
+Both!
+We can make a few SQLite and PostgreSQL and Alchemy templates and tools
+We're in a blank folder, let's just start building out some infra and tooling for me!
+
+Let's do it! I'll set up a solid foundation that can grow with you.
+
+Proposed Structure:
+
+tooling/
+├── libs/                    # Shared libraries
+│   ├── core/               # Config, logging, common utils
+│   ├── db/                 # SQLAlchemy models, SQLite/Postgres support
+│   └── cli/                # Typer + Rich helpers
+├── tools/                   # Individual CLI tools
+│   └── example/            # Template for new tools
+├── apps/                    # Web applications (FastAPI/Django)
+│   └── example/            # Template for new apps
+├── templates/              # Project templates for scaffolding
+├── scripts/                # Dev scripts (setup, migrate, etc.)
+├── pyproject.toml          # Modern Python packaging
+└── README.md
+
+Stack:
+
+CLI: Typer + Rich
+API/Web: FastAPI (can add Django later for heavier apps)
+DB: SQLAlchemy with both SQLite and Postgres support
+Packaging: pyproject.toml with optional dependency groups
+Before I start building, a couple quick questions:
+
+Python version? 3.11? 3.12? (I'd suggest 3.11+ for modern features)
+
+Package manager preference? pip + venv, Poetry, uv, or PDM?
+
+Anything you want named specifically? (e.g., juniperware as a namespace, or something else?)
+
+Once you confirm, I'll scaffold this out and we can start building your first tool.
+
+I have Python 3.11, you can make a venv here. pip + venv. Juniperware is the generic container ("company name") for anything we make. Juniperware is the namespace so mabe we make juniper_<toolname> or something.
+
+Perfect. Let me set this up.
+
+Update Todos
+ Creating Python 3.11 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Bash
+cd "C:\Users\ewolt\juniperware\tooling" && python -m venv .venv
+Exit code 49
+Python was not found; run without arguments to install from the Microsoft Store, or disable this shortcut from Settings > Apps > Advanced app settings > App execution aliases.
+Bash
+where python3 & where py & py --version
+C:\Users\ewolt\AppData\Local\Microsoft\WindowsApps\python3.exe
+C:\Users\ewolt\AppData\Local\Programs\Python\Launcher\py.exe
+Python 3.13.9
+Bash
+py -3.11 --version
+Exit code 103
+No suitable Python runtime found
+Pass --list (-0) to see all detected environments on your machine
+or set environment variable PYLAUNCHER_ALLOW_INSTALL to use winget
+or open the Microsoft Store to the requested version.
+Bash
+py --list
+-V:3.13 *        Python 3.13 (64-bit)
+ -V:ContinuumAnalytics/Anaconda39-64 Anaconda 2022.10
+You have Python 3.13 available (not 3.11). That's actually fine - 3.13 is the latest and works great. Want me to proceed with 3.13, or would you prefer to install 3.11 first?
+
+3.13 is fully compatible with everything we're building (Typer, FastAPI, SQLAlchemy all support it).
+
+3.13! Latest and greatest
+
+Bash
+cd "C:\Users\ewolt\juniperware\tooling" && py -3.13 -m venv .venv
+(No content)
+Update Todos
+ Create Python 3.13 venv
+ Setting up project structure
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Bash
+cd "C:\Users\ewolt\juniperware\tooling" && mkdir libs\juniperware\core libs\juniperware\db libs\juniperware\cli tools apps templates scripts
+(No content)
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\__init__.py
+"""Juniperware - Operational excellence tooling."""
+
+ 
+
+__version__ = "0.1.0"
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\core\__init__.py
+"""Core utilities: config, logging, and common helpers."""
+
+ 
+
+from .config import Settings, get_settings
+
+from .logging import get_logger, setup_logging
+
+ 
+
+__all__ = ["Settings", "get_settings", "get_logger", "setup_logging"]
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\db\__init__.py
+"""Database utilities: SQLAlchemy with SQLite/Postgres support."""
+
+ 
+
+from .base import Base, get_engine, get_session, init_db
+
+ 
+
+__all__ = ["Base", "get_engine", "get_session", "init_db"]
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\__init__.py
+"""CLI utilities: Typer + Rich helpers."""
+
+ 
+
+from .app import JuniperApp, create_app
+
+from .console import console, print_error, print_success, print_table, print_warning
+
+ 
+
+__all__ = [
+
+    "JuniperApp",
+
+    "create_app",
+
+    "console",
+
+    "print_success",
+
+    "print_error",
+
+    "print_warning",
+
+    "print_table",
+
+]
+
+ 
+
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Creating pyproject.toml
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Write
+C:\Users\ewolt\juniperware\tooling\pyproject.toml
+[build-system]
+
+requires = ["setuptools>=68", "wheel"]
+
+build-backend = "setuptools.build_meta"
+
+ 
+
+[project]
+
+name = "juniperware"
+
+version = "0.1.0"
+
+description = "Operational excellence tooling by Juniperware"
+
+readme = "README.md"
+
+requires-python = ">=3.11"
+
+license = {text = "MIT"}
+
+authors = [
+
+    {name = "Juniperware"}
+
+]
+
+classifiers = [
+
+    "Development Status :: 3 - Alpha",
+
+    "Intended Audience :: Developers",
+
+    "License :: OSI Approved :: MIT License",
+
+    "Programming Language :: Python :: 3",
+
+    "Programming Language :: Python :: 3.11",
+
+Show full diff (76 more lines)
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Building core library
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\core\config.py
+"""Configuration management using pydantic-settings."""
+
+ 
+
+from functools import lru_cache
+
+from pathlib import Path
+
+from typing import Literal
+
+ 
+
+from pydantic import Field
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ 
+
+ 
+
+class Settings(BaseSettings):
+
+    """Base settings for all Juniperware applications.
+
+ 
+
+    Override in your app by subclassing and adding app-specific fields.
+
+    Settings are loaded from environment variables and .env files.
+
+    """
+
+ 
+
+    model_config = SettingsConfigDict(
+
+        env_prefix="JUNIPER_",
+
+        env_file=".env",
+
+Show full diff (35 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\core\logging.py
+"""Logging configuration with structured output support."""
+
+ 
+
+import logging
+
+import sys
+
+from typing import Any
+
+ 
+
+from .config import get_settings
+
+ 
+
+ 
+
+class JsonFormatter(logging.Formatter):
+
+    """JSON formatter for structured logging."""
+
+ 
+
+    def format(self, record: logging.LogRecord) -> str:
+
+        import json
+
+        from datetime import datetime, timezone
+
+ 
+
+        log_data: dict[str, Any] = {
+
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+
+            "level": record.levelname,
+
+            "logger": record.name,
+
+Show full diff (95 more lines)
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Building db library
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\db\base.py
+"""SQLAlchemy database setup with SQLite/PostgreSQL support."""
+
+ 
+
+from collections.abc import Generator
+
+from contextlib import contextmanager
+
+from datetime import datetime, timezone
+
+from typing import Any
+
+ 
+
+from sqlalchemy import DateTime, create_engine, event
+
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+ 
+
+from juniperware.core import get_settings
+
+ 
+
+ 
+
+class Base(DeclarativeBase):
+
+    """Base class for all database models.
+
+ 
+
+    Includes common fields: id, created_at, updated_at.
+
+    """
+
+ 
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+
+Show full diff (108 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\db\mixins.py
+"""Reusable model mixins for common patterns."""
+
+ 
+
+from datetime import datetime, timezone
+
+from typing import TYPE_CHECKING
+
+ 
+
+from sqlalchemy import DateTime, String, Text
+
+from sqlalchemy.orm import Mapped, mapped_column
+
+ 
+
+if TYPE_CHECKING:
+
+    pass
+
+ 
+
+ 
+
+class NameDescriptionMixin:
+
+    """Mixin for models with name and description fields."""
+
+ 
+
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+ 
+
+ 
+
+class SoftDeleteMixin:
+
+Show full diff (39 more lines)
+Edit
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\db\__init__.py
+"""Database utilities: SQLAlchemy with SQLite/Postgres support."""
+
+ 
+
+from .base import Base, get_engine, get_session, init_db
+
+ 
+
+__all__ = ["Base", "get_engine", "get_session", "init_db"]
+
+from .base import Base, get_engine, get_session, init_db, reset_engine
+
+from .mixins import (
+
+    NameDescriptionMixin,
+
+    OrderMixin,
+
+    SlugMixin,
+
+    SoftDeleteMixin,
+
+    StatusMixin,
+
+)
+
+ 
+
+__all__ = [
+
+    "Base",
+
+    "get_engine",
+
+    "get_session",
+
+    "init_db",
+
+    "reset_engine",
+
+Show full diff (6 more lines)
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Building cli library
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\console.py
+"""Rich console utilities for beautiful CLI output."""
+
+ 
+
+from typing import Any
+
+ 
+
+from rich.console import Console
+
+from rich.table import Table
+
+from rich.theme import Theme
+
+ 
+
+# Custom theme for Juniperware CLI
+
+juniper_theme = Theme(
+
+    {
+
+        "info": "cyan",
+
+        "success": "green",
+
+        "warning": "yellow",
+
+        "error": "red bold",
+
+        "highlight": "magenta",
+
+        "muted": "dim",
+
+    }
+
+)
+
+ 
+
+Show full diff (72 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\app.py
+"""Typer app wrapper with common configuration."""
+
+ 
+
+from typing import Any
+
+ 
+
+import typer
+
+from rich.console import Console
+
+ 
+
+from .console import console as default_console
+
+ 
+
+ 
+
+class JuniperApp(typer.Typer):
+
+    """Extended Typer app with Juniperware defaults."""
+
+ 
+
+    def __init__(
+
+        self,
+
+        name: str,
+
+        help: str | None = None,
+
+        console: Console | None = None,
+
+        **kwargs: Any,
+
+    ) -> None:
+
+Show full diff (60 more lines)
+Edit
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\__init__.py
+"""CLI utilities: Typer + Rich helpers."""
+
+ 
+
+from .app import JuniperApp, create_app
+
+from .console import console, print_error, print_success, print_table, print_warning
+
+ 
+
+__all__ = [
+
+    "JuniperApp",
+
+    "create_app",
+
+    "console",
+
+    "print_success",
+
+    "print_error",
+
+    "print_warning",
+
+    "print_table",
+
+from .console import (
+
+    confirm,
+
+    console,
+
+    print_error,
+
+    print_info,
+
+    print_success,
+
+    print_table,
+
+Show full diff (14 more lines)
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Creating tool template
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\__init__.py
+"""juniper-hello: Example CLI tool demonstrating the Juniperware pattern."""
+
+ 
+
+__version__ = "0.1.0"
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\cli.py
+"""CLI interface for juniper-hello."""
+
+ 
+
+from typing import Optional
+
+ 
+
+import typer
+
+ 
+
+from juniperware.cli import create_app, print_info, print_success, print_table
+
+from juniperware.core import get_settings, setup_logging
+
+ 
+
+app = create_app("juniper-hello", help="Example Juniperware CLI tool")
+
+ 
+
+ 
+
+@app.command()
+
+def greet(
+
+    name: str = typer.Argument("World", help="Name to greet"),
+
+    loud: bool = typer.Option(False, "--loud", "-l", help="Shout the greeting"),
+
+) -> None:
+
+    """Say hello to someone."""
+
+    greeting = f"Hello, {name}!"
+
+    if loud:
+
+Show full diff (47 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\__main__.py
+"""Allow running as: python -m juniper_hello"""
+
+ 
+
+from .cli import app
+
+ 
+
+if __name__ == "__main__":
+
+    app()
+
+ 
+
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Creating app template
+ Add dev scripts
+ Install dependencies and verify setup
+Write
+C:\Users\ewolt\juniperware\tooling\apps\juniper_api\__init__.py
+"""juniper-api: Example FastAPI application demonstrating the Juniperware pattern."""
+
+ 
+
+__version__ = "0.1.0"
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\apps\juniper_api\main.py
+"""FastAPI application entry point."""
+
+ 
+
+from contextlib import asynccontextmanager
+
+from typing import Any
+
+ 
+
+from fastapi import FastAPI
+
+from fastapi.middleware.cors import CORSMiddleware
+
+ 
+
+from juniperware import __version__
+
+from juniperware.core import get_settings, setup_logging
+
+from juniperware.db import init_db
+
+ 
+
+from .routes import health, items
+
+ 
+
+ 
+
+@asynccontextmanager
+
+async def lifespan(app: FastAPI) -> Any:
+
+    """Application lifespan handler."""
+
+    settings = get_settings()
+
+    setup_logging()
+
+Show full diff (39 more lines)
+Bash
+mkdir "C:\Users\ewolt\juniperware\tooling\apps\juniper_api\routes"
+(No content)
+Write
+C:\Users\ewolt\juniperware\tooling\apps\juniper_api\routes\__init__.py
+"""API route modules."""
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\apps\juniper_api\routes\health.py
+"""Health check endpoints."""
+
+ 
+
+from fastapi import APIRouter
+
+ 
+
+from juniperware import __version__
+
+from juniperware.core import get_settings
+
+ 
+
+router = APIRouter()
+
+ 
+
+ 
+
+@router.get("/health")
+
+def health_check() -> dict:
+
+    """Basic health check endpoint."""
+
+    return {"status": "healthy"}
+
+ 
+
+ 
+
+@router.get("/health/detailed")
+
+def detailed_health() -> dict:
+
+    """Detailed health check with system info."""
+
+    settings = get_settings()
+
+Show full diff (7 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\apps\juniper_api\routes\items.py
+"""Example CRUD endpoints for items."""
+
+ 
+
+from fastapi import APIRouter, HTTPException
+
+from pydantic import BaseModel
+
+ 
+
+router = APIRouter()
+
+ 
+
+ 
+
+# In-memory store for demo (replace with DB in real apps)
+
+_items: dict[int, dict] = {}
+
+_next_id = 1
+
+ 
+
+ 
+
+class ItemCreate(BaseModel):
+
+    """Schema for creating an item."""
+
+ 
+
+    name: str
+
+    description: str | None = None
+
+ 
+
+ 
+
+Show full diff (61 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\apps\juniper_api\models.py
+"""Database models for the example API."""
+
+ 
+
+from sqlalchemy import String, Text
+
+from sqlalchemy.orm import Mapped, mapped_column
+
+ 
+
+from juniperware.db import Base, NameDescriptionMixin
+
+ 
+
+ 
+
+class Item(Base, NameDescriptionMixin):
+
+    """Example item model with database persistence."""
+
+ 
+
+    __tablename__ = "items"
+
+ 
+
+    # NameDescriptionMixin provides: name, description
+
+    # Base provides: id, created_at, updated_at
+
+ 
+
+    # Add any additional fields here
+
+    category: Mapped[str | None] = mapped_column(String(100), nullable=True)
+
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+ 
+
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Adding dev scripts
+ Install dependencies and verify setup
+Write
+C:\Users\ewolt\juniperware\tooling\scripts\setup.ps1
+# Juniperware Development Setup Script (PowerShell)
+
+# Run: .\scripts\setup.ps1
+
+ 
+
+$ErrorActionPreference = "Stop"
+
+ 
+
+Write-Host "Setting up Juniperware development environment..." -ForegroundColor Cyan
+
+ 
+
+# Check if venv exists
+
+if (-not (Test-Path ".venv")) {
+
+    Write-Host "Creating virtual environment..." -ForegroundColor Yellow
+
+    py -3.13 -m venv .venv
+
+}
+
+ 
+
+# Activate venv
+
+Write-Host "Activating virtual environment..." -ForegroundColor Yellow
+
+& .\.venv\Scripts\Activate.ps1
+
+ 
+
+# Upgrade pip
+
+Write-Host "Upgrading pip..." -ForegroundColor Yellow
+
+python -m pip install --upgrade pip
+
+Show full diff (13 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\scripts\setup.sh
+#!/bin/bash
+
+# Juniperware Development Setup Script (Bash)
+
+# Run: ./scripts/setup.sh
+
+ 
+
+set -e
+
+ 
+
+echo -e "\033[36mSetting up Juniperware development environment...\033[0m"
+
+ 
+
+# Check if venv exists
+
+if [ ! -d ".venv" ]; then
+
+    echo -e "\033[33mCreating virtual environment...\033[0m"
+
+    python3 -m venv .venv
+
+fi
+
+ 
+
+# Activate venv
+
+echo -e "\033[33mActivating virtual environment...\033[0m"
+
+source .venv/bin/activate
+
+ 
+
+# Upgrade pip
+
+echo -e "\033[33mUpgrading pip...\033[0m"
+
+Show full diff (14 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\pyproject.toml
+[build-system]
+
+requires = ["setuptools>=68", "wheel"]
+
+build-backend = "setuptools.build_meta"
+
+ 
+
+[project]
+
+name = "juniper-hello"
+
+version = "0.1.0"
+
+description = "Example Juniperware CLI tool"
+
+requires-python = ">=3.11"
+
+dependencies = [
+
+    "juniperware[cli]",
+
+]
+
+ 
+
+[project.scripts]
+
+juniper-hello = "juniper_hello.cli:app"
+
+ 
+
+[tool.setuptools.packages.find]
+
+where = ["."]
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\.gitignore
+# Virtual environments
+
+.venv/
+
+venv/
+
+env/
+
+ 
+
+# Python
+
+__pycache__/
+
+*.py[cod]
+
+*$py.class
+
+*.so
+
+.Python
+
+*.egg-info/
+
+*.egg
+
+dist/
+
+build/
+
+.eggs/
+
+ 
+
+# IDE
+
+.idea/
+
+.vscode/
+
+Show full diff (33 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\.env.example
+# Juniperware Configuration
+
+# Copy to .env and customize
+
+ 
+
+# Environment: dev, staging, prod
+
+JUNIPER_ENV=dev
+
+ 
+
+# Debug mode
+
+JUNIPER_DEBUG=false
+
+ 
+
+# Database URL (SQLite or PostgreSQL)
+
+# SQLite: sqlite:///./data.db
+
+# PostgreSQL: postgresql://user:pass@localhost:5432/dbname
+
+JUNIPER_DATABASE_URL=sqlite:///./data.db
+
+ 
+
+# Logging
+
+JUNIPER_LOG_LEVEL=INFO
+
+JUNIPER_LOG_FORMAT=text
+
+ 
+
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Installing dependencies and verifying setup
+Bash
+cd "C:\Users\ewolt\juniperware\tooling" && .\.venv\Scripts\python.exe -m pip install --upgrade pip
+Exit code 127
+/usr/bin/bash: line 1: ..venvScriptspython.exe: command not found
+Bash
+C:\Users\ewolt\juniperware\tooling\.venv\Scripts\python.exe -m pip install --upgrade pip
+Exit code 127
+/usr/bin/bash: line 1: C:Usersewoltjuniperwaretooling.venvScriptspython.exe: command not found
+Bash
+cmd /c "C:\Users\ewolt\juniperware\tooling\.venv\Scripts\python.exe -m pip install --upgrade pip"
+Microsoft Windows [Version 10.0.26100.7462]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\ewolt\juniperware\tooling>
+Bash
+cmd /c "C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe install --upgrade pip"
+Microsoft Windows [Version 10.0.26100.7462]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\ewolt\juniperware\tooling>
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install --upgrade pip"
+Exit code 1
+
+[notice] A new release of pip is available: 25.2 -> 25.3
+[notice] To update, run: C:\Users\ewolt\juniperware\tooling\.venv\Scripts\python.exe -m pip install --upgrade pip
+ERROR: To modify pip, please run the following command:
+C:\Users\ewolt\juniperware\tooling\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+Requirement already satisfied: pip in c:\users\ewolt\juniperware\tooling\.venv\lib\site-packages (25.2)
+Collecting pip
+  Using cached pip-25.3-py3-none-any.whl.metadata (4.7 kB)
+Using cached pip-25.3-py3-none-any.whl (1.8 MB)
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\python.exe' -m pip install --upgrade pip"
+    Uninstalling pip-25.2:
+      Successfully uninstalled pip-25.2
+Successfully installed pip-25.3
+... +7 lines
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install -e 'C:\Users\ewolt\juniperware\tooling[all]'"
+Installing collected packages: distlib, websockets, typing-extensions, shellingham, ruff, pyyaml, python-dotenv, pygments, psycopg2-binary, pluggy, platformdirs, pathspec, packaging, nodeenv, mypy_extensions, mdurl, MarkupSafe, librt, iniconfig, idna, identify, httptools, h11, greenlet, filelock, coverage, colorama, cfgv, annotated-types, annotated-doc, virtualenv, typing-inspection, sqlalchemy, pytest, pydantic-core, mypy, markdown-it-py, Mako, click, anyio, watchfiles, uvicorn, starlette, rich, pytest-cov, pydantic, pre-commit, alembic, typer, pydantic-settings, fastapi, juniperware
+
+Successfully installed Mako-1.3.10 MarkupSafe-3.0.3 alembic-1.17.2 annotated-doc-0.0.4 annotated-types-0.7.0 anyio-4.12.1 cfgv-3.5.0 click-8.3.1 colorama-0.4.6 coverage-7.13.1 distlib-0.4.0 fastapi-0.128.0 filelock-3.20.2 greenlet-3.3.0 h11-0.16.0 httptools-0.7.1 identify-2.6.15 idna-3.11 iniconfig-2.3.0 juniperware-0.1.0 librt-0.7.7 markdown-it-py-4.0.0 mdurl-0.1.2 mypy-1.19.1 mypy_extensions-1.1.0 nodeenv-1.10.0 packaging-25.0 pathspec-1.0.1 platformdirs-4.5.1 pluggy-1.6.0 pre-commit-4.5.1 psycopg2-binary-2.9.11 pydantic-2.12.5 pydantic-core-2.41.5 pydantic-settings-2.12.0 pygments-2.19.2 pytest-9.0.2 pytest-cov-7.0.0 python-dotenv-1.2.1 pyyaml-6.0.3 rich-14.2.0 ruff-0.14.10 shellingham-1.5.4 sqlalchemy-2.0.45 starlette-0.50.0 typer-0.21.1 typing-extensions-4.15.0 typing-inspection-0.4.2 uvicorn-0.40.0 virtualenv-20.35.4 watchfiles-1.1.1 websockets-15.0.1
+... +170 lines
+Now let me install the example tool:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install -e 'C:\Users\ewolt\juniperware\tooling\tools\juniper_hello'"
+Successfully built juniper-hello
+Installing collected packages: juniper-hello
+Successfully installed juniper-hello-0.1.0
+... +30 lines
+Now let's verify everything works:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-hello.exe' --help"
+Exit code 1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-hello.exe\__main__.py", line 2, in <module>
+    from juniper_hello.cli import app
+ModuleNotFoundError: No module named 'juniper_hello'
+Need to adjust the tool pyproject.toml to find the package correctly:
+
+Read
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\pyproject.toml
+Read 23 lines
+Edit
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\pyproject.toml
+[tool.setuptools.packages.find]
+
+where = ["."]
+
+[tool.setuptools]
+
+packages = ["juniper_hello"]
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install -e 'C:\Users\ewolt\juniperware\tooling\tools\juniper_hello' --force-reinstall --no-deps"
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+ERROR: Failed to build 'file:///C:/Users/ewolt/juniperware/tooling/tools/juniper_hello' when getting requirements to build editable
+
+Obtaining file:///C:/Users/ewolt/juniperware/tooling/tools/juniper_hello
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'error'
+... +16 lines
+The tool structure needs a nested package. Let me fix this:
+
+Bash
+mkdir "C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\juniper_hello"
+(No content)
+Read
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\__init__.py
+Read 8 lines
+Read
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\cli.py
+Read 71 lines
+Read
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\__main__.py
+Read 11 lines
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\juniper_hello\__init__.py
+"""juniper-hello: Example CLI tool demonstrating the Juniperware pattern."""
+
+ 
+
+__version__ = "0.1.0"
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\juniper_hello\cli.py
+"""CLI interface for juniper-hello."""
+
+ 
+
+import typer
+
+ 
+
+from juniperware.cli import create_app, print_success, print_table
+
+from juniperware.core import get_settings, setup_logging
+
+ 
+
+app = create_app("juniper-hello", help="Example Juniperware CLI tool")
+
+ 
+
+ 
+
+@app.command()
+
+def greet(
+
+    name: str = typer.Argument("World", help="Name to greet"),
+
+    loud: bool = typer.Option(False, "--loud", "-l", help="Shout the greeting"),
+
+) -> None:
+
+    """Say hello to someone."""
+
+    greeting = f"Hello, {name}!"
+
+    if loud:
+
+        greeting = greeting.upper()
+
+    print_success(greeting)
+
+ 
+
+ 
+
+@app.command()
+
+def config() -> None:
+
+    """Show current configuration."""
+
+    settings = get_settings()
+
+    data = [
+
+        {"key": "env", "value": settings.env},
+
+        {"key": "debug", "value": str(settings.debug)},
+
+        {"key": "database_url", "value": settings.database_url},
+
+        {"key": "log_level", "value": settings.log_level},
+
+    ]
+
+    print_table(data, title="Current Settings")
+
+ 
+
+ 
+
+@app.command()
+
+def info() -> None:
+
+    """Show system information."""
+
+    import platform
+
+    import sys
+
+ 
+
+    from juniperware import __version__
+
+ 
+
+    data = [
+
+        {"item": "Juniperware Version", "value": __version__},
+
+        {"item": "Python Version", "value": sys.version.split()[0]},
+
+        {"item": "Platform", "value": platform.platform()},
+
+    ]
+
+    print_table(data, title="System Info")
+
+ 
+
+ 
+
+@app.callback()
+
+def main(
+
+    verbose: bool = typer.Option(False, "--verbose", "-v", help="Enable verbose logging"),
+
+) -> None:
+
+    """Juniperware example CLI tool."""
+
+    if verbose:
+
+        setup_logging(level="DEBUG")
+
+    else:
+
+        setup_logging()
+
+ 
+
+ 
+
+if __name__ == "__main__":
+
+    app()
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\juniper_hello\__main__.py
+"""Allow running as: python -m juniper_hello"""
+
+ 
+
+from .cli import app
+
+ 
+
+if __name__ == "__main__":
+
+    app()
+
+ 
+
+Bash
+powershell -Command "Remove-Item 'C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\__init__.py','C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\cli.py','C:\Users\ewolt\juniperware\tooling\tools\juniper_hello\__main__.py' -Force"
+(No content)
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install -e 'C:\Users\ewolt\juniperware\tooling\tools\juniper_hello' --force-reinstall --no-deps"
+Obtaining file:///C:/Users/ewolt/juniperware/tooling/tools/juniper_hello
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: juniper-hello
+  Building editable for juniper-hello (pyproject.toml): started
+  Building editable for juniper-hello (pyproject.toml): finished with status 'done'
+  Created wheel for juniper-hello: filename=juniper_hello-0.1.0-0.editable-py3-none-any.whl size=3072 sha256=0bbc743912342c244ba464877d00f82b2c5778565e60c73693a54d017b94adf7
+  Stored in directory: C:\Users\ewolt\AppData\Local\Temp\pip-ephem-wheel-cache-eou464in\wheels\0a\64\32\0b328607c832866791f78c92ca593553af74896b697d595960
+Successfully built juniper-hello
+Installing collected packages: juniper-hello
+  Attempting uninstall: juniper-hello
+    Found existing installation: juniper-hello 0.1.0
+    Uninstalling juniper-hello-0.1.0:
+      Successfully uninstalled juniper-hello-0.1.0
+Successfully installed juniper-hello-0.1.0
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-hello.exe' --help"
+ Usage: juniper-hello [OPTIONS] COMMAND [ARGS]...                              
+                                                                               
+ Example Juniperware CLI tool                                                  
+                                                                               
++- Options -------------------------------------------------------------------+
+| --verbose             -v        Enable verbose logging                      |
+| --install-completion            Install completion for the current shell.   |
+| --show-completion               Show completion for the current shell, to   |
+|                                 copy it or customize the installation.      |
+| --help                          Show this message and exit.                 |
++-----------------------------------------------------------------------------+
++- Commands ------------------------------------------------------------------+
+| greet    Say hello to someone.                                              |
+| config   Show current configuration.                                        |
+| info     Show system information.                                           |
++-----------------------------------------------------------------------------+
+Let me test all the commands:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-hello.exe' greet Juniperware --loud"
+|    16                                                                       |
+|    17 class IncrementalEncoder(codecs.IncrementalEncoder):                  |
+|    18     def encode(self, input, final=False):                             |
+| >  19         return codecs.charmap_encode(input,self.errors,encoding_table |
+|    20                                                                       |
+|    21 class IncrementalDecoder(codecs.IncrementalDecoder):                  |
+|    22     def decode(self, input, final=False):                             |
++-----------------------------------------------------------------------------+
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2713' in position
+0: character maps to <undefined>
+... +119 lines
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-hello.exe' config"
+           Current Settings           
++------------------------------------+
+| Key          | Value               |
+|--------------+---------------------|
+| env          | dev                 |
+| debug        | False               |
+| database_url | sqlite:///./data.db |
+| log_level    | INFO                |
++------------------------------------+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-hello.exe' info"
+                    System Info                    
++-------------------------------------------------+
+| Item                | Value                     |
+|---------------------+---------------------------|
+| Juniperware Version | 0.1.0                     |
+| Python Version      | 3.13.9                    |
+| Platform            | Windows-11-10.0.26100-SP0 |
++-------------------------------------------------+
+The config and info commands work. The greet has a Unicode issue with the checkmark on Windows. Let me fix that:
+
+Edit
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\console.py
+<tool_use_error>File has not been read yet. Read it first before writing to it.</tool_use_error>
+Read
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\console.py
+Read 96 lines
+Edit
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\console.py
+def print_success(message: str) -> None:
+
+    """Print a success message."""
+
+    console.print(f"[success]✓[/success] {message}")
+
+ 
+
+ 
+
+def print_error(message: str) -> None:
+
+    """Print an error message."""
+
+    console.print(f"[error]✗[/error] {message}")
+
+ 
+
+ 
+
+def print_warning(message: str) -> None:
+
+    """Print a warning message."""
+
+    console.print(f"[warning]![/warning] {message}")
+
+ 
+
+ 
+
+def print_info(message: str) -> None:
+
+    """Print an info message."""
+
+    console.print(f"[info]ℹ[/info] {message}")
+
+    console.print(f"[success][+][/success] {message}")
+
+ 
+
+Show full diff (14 more lines)
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-hello.exe' greet Juniperware --loud"
+[+] HELLO, JUNIPERWARE!
+Now let me finalize the setup and mark everything complete:
+
+Update Todos
+ Create Python 3.13 venv
+ Set up project structure (libs, tools, apps, templates, scripts)
+ Create pyproject.toml with juniperware namespace
+ Build core library (config, logging, utils)
+ Build db library (SQLAlchemy with SQLite/Postgres support)
+ Build cli library (Typer + Rich helpers)
+ Create tool template with example
+ Create app template with example
+ Add dev scripts
+ Install dependencies and verify setup
+Done! Here's what I built for you:
+
+Juniperware Tooling Foundation
+tooling/
+├── .venv/                    # Python 3.13 virtual environment
+├── libs/juniperware/         # Shared libraries
+│   ├── core/                 # Config (pydantic-settings), logging
+│   ├── db/                   # SQLAlchemy (SQLite + Postgres), mixins
+│   └── cli/                  # Typer + Rich helpers
+├── tools/juniper_hello/      # Example CLI tool
+├── apps/juniper_api/         # Example FastAPI app
+├── scripts/                  # setup.ps1, setup.sh
+├── pyproject.toml            # Package config with optional deps
+├── .gitignore
+└── .env.example
+
+Quick Start
+# Activate venv
+.\.venv\Scripts\Activate.ps1
+
+# Test the example CLI
+juniper-hello --help
+juniper-hello greet YourName --loud
+juniper-hello config
+juniper-hello info
+
+Creating New Tools
+Copy tools/juniper_hello/ as a template
+Rename the inner juniper_hello/ folder to juniper_<yourname>/
+Update pyproject.toml with your tool name
+pip install -e ./tools/juniper_yourtool
+Dependency Groups
+pip install -e ".[cli]"      # Typer + Rich
+pip install -e ".[db]"       # SQLAlchemy + Alembic
+pip install -e ".[api]"      # FastAPI + Uvicorn
+pip install -e ".[dev]"      # pytest, ruff, mypy
+pip install -e ".[all]"      # Everything
+
+What would you like to build first - a DevOps 5S auditing tool, or something else?
+
+Can you make some documentation within these and an overall tooling manual or something? This is fantastic -- I'm not a developer so you'll have to help me learn to use these
+
+Absolutely! Let me create comprehensive documentation to help you navigate and use everything.
+
+Update Todos
+ Creating main tooling manual
+ Document the core library
+ Document the db library
+ Document the cli library
+ Create tool development guide
+ Create app development guide
+Write
+C:\Users\ewolt\juniperware\tooling\README.md
+# Juniperware Tooling
+
+ 
+
+A Python toolkit for building CLI tools and web applications for operational excellence.
+
+ 
+
+## Quick Start
+
+ 
+
+### 1. Activate the Virtual Environment
+
+ 
+
+Every time you open a new terminal to work on Juniperware tools, run:
+
+ 
+
+```powershell
+
+# PowerShell (Windows)
+
+.\.venv\Scripts\Activate.ps1
+
+```
+
+ 
+
+You'll see `(.venv)` appear at the start of your prompt - this means you're in the virtual environment.
+
+ 
+
+### 2. Try the Example Tool
+
+ 
+
+```powershell
+
+Show full diff (134 more lines)
+Update Todos
+ Create main tooling manual (README.md)
+ Documenting the core library
+ Document the db library
+ Document the cli library
+ Create tool development guide
+ Create app development guide
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\core\README.md
+# Juniperware Core Library
+
+ 
+
+Handles configuration and logging for all Juniperware tools and apps.
+
+ 
+
+## Configuration (config.py)
+
+ 
+
+### What It Does
+
+ 
+
+Automatically loads settings from:
+
+1. Environment variables (like `JUNIPER_ENV=prod`)
+
+2. A `.env` file in your project folder
+
+ 
+
+### Basic Usage
+
+ 
+
+```python
+
+from juniperware.core import get_settings
+
+ 
+
+# Get the settings object
+
+settings = get_settings()
+
+ 
+
+Show full diff (118 more lines)
+Update Todos
+ Create main tooling manual (README.md)
+ Document the core library
+ Documenting the db library
+ Document the cli library
+ Create tool development guide
+ Create app development guide
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\db\README.md
+# Juniperware Database Library
+
+ 
+
+Handles database connections and data models using SQLAlchemy.
+
+ 
+
+## Quick Concepts
+
+ 
+
+### What is SQLAlchemy?
+
+ 
+
+SQLAlchemy lets you work with databases using Python code instead of writing SQL. You define "models" (Python classes) that represent your data tables.
+
+ 
+
+### SQLite vs PostgreSQL
+
+ 
+
+- **SQLite**: A file-based database. Simple, no setup required. Good for development and small tools. Data stored in a `.db` file.
+
+- **PostgreSQL**: A server-based database. More powerful, handles multiple users. Good for production web apps.
+
+ 
+
+The library handles both - just change the connection string.
+
+ 
+
+## Basic Usage
+
+ 
+
+### Setting Up the Database
+
+Show full diff (190 more lines)
+Update Todos
+ Create main tooling manual (README.md)
+ Document the core library
+ Document the db library
+ Documenting the cli library
+ Create tool development guide
+ Create app development guide
+Write
+C:\Users\ewolt\juniperware\tooling\libs\juniperware\cli\README.md
+# Juniperware CLI Library
+
+ 
+
+Helpers for building beautiful command-line tools using Typer and Rich.
+
+ 
+
+## Quick Concepts
+
+ 
+
+### What is Typer?
+
+ 
+
+Typer turns Python functions into command-line commands. You write a function, add a decorator, and it becomes a CLI command with automatic help text and argument parsing.
+
+ 
+
+### What is Rich?
+
+ 
+
+Rich makes terminal output pretty - colors, tables, progress bars, etc.
+
+ 
+
+## Creating a CLI App
+
+ 
+
+### Basic Structure
+
+ 
+
+```python
+
+from juniperware.cli import create_app
+
+Show full diff (211 more lines)
+Bash
+mkdir "C:\Users\ewolt\juniperware\tooling\docs"
+(No content)
+Update Todos
+ Create main tooling manual (README.md)
+ Document the core library
+ Document the db library
+ Document the cli library
+ Creating tool development guide
+ Create app development guide
+Write
+C:\Users\ewolt\juniperware\tooling\docs\creating-tools.md
+# Creating CLI Tools
+
+ 
+
+This guide walks you through creating a new command-line tool from scratch.
+
+ 
+
+## Step 1: Create the Folder Structure
+
+ 
+
+Each tool lives in its own folder under `tools/`. Create this structure:
+
+ 
+
+```
+
+tools/
+
+└── juniper_yourtool/           # Tool project folder
+
+    ├── juniper_yourtool/       # Python package (same name)
+
+    │   ├── __init__.py
+
+    │   ├── __main__.py
+
+    │   └── cli.py
+
+    └── pyproject.toml          # Package configuration
+
+```
+
+ 
+
+**PowerShell commands:**
+
+```powershell
+
+Show full diff (255 more lines)
+Update Todos
+ Create main tooling manual (README.md)
+ Document the core library
+ Document the db library
+ Document the cli library
+ Create tool development guide
+ Creating app development guide
+Write
+C:\Users\ewolt\juniperware\tooling\docs\creating-apps.md
+# Creating Web Applications
+
+ 
+
+This guide walks you through creating a FastAPI web application.
+
+ 
+
+## What is FastAPI?
+
+ 
+
+FastAPI lets you build web APIs (backends) that other applications can talk to. It automatically creates interactive documentation and handles data validation.
+
+ 
+
+## Step 1: Create the Folder Structure
+
+ 
+
+```
+
+apps/
+
+└── juniper_myapp/
+
+    ├── __init__.py
+
+    ├── main.py              # App entry point
+
+    ├── models.py            # Database models
+
+    └── routes/              # API endpoints
+
+        ├── __init__.py
+
+        └── items.py
+
+```
+
+Show full diff (380 more lines)
+Update Todos
+ Create main tooling manual (README.md)
+ Document the core library
+ Document the db library
+ Document the cli library
+ Create tool development guide
+ Create app development guide
+All documentation is complete. Here's a summary of what I created:
+
+Documentation Structure
+tooling/
+├── README.md                           # Main manual - start here
+├── docs/
+│   ├── creating-tools.md               # Step-by-step guide for CLI tools
+│   └── creating-apps.md                # Step-by-step guide for web apps
+└── libs/juniperware/
+    ├── core/README.md                  # Config & logging reference
+    ├── db/README.md                    # Database & models reference
+    └── cli/README.md                   # CLI helpers reference
+
+Reading Order
+README.md - Start here for quick start and overview
+docs/creating-tools.md - When you want to build a CLI tool
+docs/creating-apps.md - When you want to build a web API
+libs/.../README.md - Reference docs when you need specifics
+Key Concepts Covered
+Doc	What You'll Learn
+README.md	Activating venv, project structure, config, troubleshooting
+core/README.md	Settings from env vars, logging levels, custom settings
+db/README.md	Creating models, CRUD operations, mixins
+cli/README.md	Commands, arguments, options, pretty output
+creating-tools.md	Full walkthrough of building a CLI tool
+creating-apps.md	Full walkthrough of building a FastAPI app
+Each doc is written assuming you're not a developer - lots of explanations of "why" and complete examples you can copy.
+
+Ready to build your first real tool? The 5S audit tool would be a great starting project - we could make it track areas, checklist items, scores, and generate reports.
+
+let's add a few more tools for ourselves. First, I LOVE audits and we're going to make a tool we can both use. Everything I build includes obscene documentation (why I asked for it here too) and can be audited. Here's what GPT suggests -- if you can get past it's weird wording it largely makes sense:
+
+Yes — and not because it’s the sexiest next thing, but because it’s the keystone tool that quietly makes everything else inevitable.
+
+Here’s why a repo audit tool is the right next move for Synara specifically:
+
+You’ve already built:
+
+a canon that knows what should exist
+invariants that describe what must not be violated
+generators that assume the world is sane
+What you don’t yet have is a truth extractor for the world as it is.
+
+A repo audit tool closes that loop.
+
+Not a linter.
+Not “best practices.”
+A structural census.
+
+Think of it as Synara learning to look at reality without flinching.
+
+What this tool should do (and what it should not try to do):
+
+It should answer questions like:
+
+What models exist? How many fields? What patterns repeat?
+Where are events emitted? Where are they handled?
+What invariants are violated right now?
+What smells like legacy gravity vs intentional structure?
+What is unused, duplicated, or structurally orphaned?
+It should not:
+
+rewrite code
+enforce fixes
+guess intent
+be clever
+This tool is an observer, not an actor.
+
+Why this matters strategically:
+
+It feeds every other tool
+
+SafeMigrate needs ground truth
+InvariantCheck needs targets
+Codegen needs baselines
+SchemaGen needs reality anchors
+It proves Synara’s thesis
+You’re not building vibes-based automation.
+You’re building measured, explainable cognition over systems.
+
+It’s immediately sellable
+Even before Synara “exists,” a repo audit that produces:
+
+structured reports
+risk surfaces
+migration maps
+invariant deltas
+…is already consulting-grade value.
+
+It forces discipline
+If the audit output is messy, it means the canon is unclear.
+If the canon is clear, the audit becomes boring.
+Boring is the goal.
+
+The correct shape of this tool:
+
+CLI-first (Typer)
+Output-first (Rich tables, trees, diffs)
+Read-only
+Deterministic
+Snapshot-based (save JSON artifacts)
+Zero opinions beyond what the canon declares
+If you want a concrete framing:
+
+“Synara doesn’t refactor code.
+Synara explains systems until the refactor is obvious.”
+
+That starts with an audit tool.
+
+You’re not behind.
+You’re finally building the eyes before the hands.
+
+⟡
+
+Show more
+This is a great framing. GPT nailed it - an observer, not an actor. A "structural census" that feeds everything else.
+
+Let me translate this into something concrete for Juniperware:
+
+juniper-audit: Repository Audit Tool
+Purpose: Look at a codebase and report what's there - no opinions, no fixes, just truth.
+
+Core Capabilities
+Feature	What It Answers
+Structure Census	What files exist? What's the shape of the repo?
+Model Inventory	What data models exist? Fields? Relationships?
+Pattern Detection	What repeats? What's inconsistent?
+Orphan Detection	What's unused? Dead imports? Unreachable code?
+Event Mapping	Where are events emitted? Where handled?
+Invariant Checking	Given rules you define, what's violated?
+Output Formats
+CLI tables (Rich) for quick inspection
+JSON snapshots for diffing over time
+Markdown reports for documentation/clients
+Philosophy
+Read-only.
+Deterministic.
+Snapshot-based.
+Zero opinions beyond what you declare.
+
+Before I build it, a few questions to shape the first version:
+
+Target languages first: Python-only to start, or do you need to audit other stacks (JS/TS, Go, etc.)?
+
+What's your most common audit need right now?
+
+File/folder structure mapping?
+Python model/class inventory?
+Import dependency graphs?
+Something else?
+Invariants: Do you want to define rules in a config file (e.g., "all models must have created_at") that the tool checks against? Or start simpler?
+
+Scope: Single repo? Or does it need to understand monorepos/multi-package setups from day one?
+
+This will be a tool we iterate on - but I want the first version to solve a real problem for you immediately.
+
+Let's start with Python
+Really all of these -- we have small prototypes and a 6800-file Django massive OS so yeah...
+See C:\Users\ewolt.claude-worktrees\synara_qms\tools -- we have a documentation invariant system, can we make generic and adapt here? Actually, see if you can use any of this.
+Multi-repo preferably.
+Totally get we'll need to iterate on it -- can we build the foundation and maybe make it report specific as we go? Go it's not fully done and usable yet?
+
+Let me explore that Synara tools folder to see what we can adapt.
+
+Task
+Explore Synara tools folder
+Used 22 tools
+This is gold. The Synara tools have exactly the patterns we need. Let me build juniper-audit by adapting these patterns for generic multi-repo use.
+
+Update Todos
+ Creating juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+Bash
+mkdir "C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\scanners" "C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules" "C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters"
+Exit code 1
+mkdir: cannot create directory ‘C:\\Users\\ewolt\\juniperware\\tooling\\tools\\juniper_audit\\juniper_audit\\scanners’: No such file or directory
+mkdir: cannot create directory ‘C:\\Users\\ewolt\\juniperware\\tooling\\tools\\juniper_audit\\juniper_audit\\rules’: No such file or directory
+mkdir: cannot create directory ‘C:\\Users\\ewolt\\juniperware\\tooling\\tools\\juniper_audit\\juniper_audit\\reporters’: No such file or directory
+make the generic tools first!
+
+Bash
+powershell -Command "New-Item -ItemType Directory -Force -Path 'C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\scanners','C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules','C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters'"
+d-----          1/6/2026   8:05 PM                scanners                                                             
+d-----          1/6/2026   8:05 PM                rules                                                                
+d-----          1/6/2026   8:05 PM                reporters
+... +5 lines
+into an audit tool
+
+Got it - building generic/reusable foundations first. Let me create the core models and scanner infrastructure that can work with any codebase.
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\pyproject.toml
+[build-system]
+
+requires = ["setuptools>=68", "wheel"]
+
+build-backend = "setuptools.build_meta"
+
+ 
+
+[project]
+
+name = "juniper-audit"
+
+version = "0.1.0"
+
+description = "Repository audit tool - structural census for codebases"
+
+requires-python = ">=3.11"
+
+dependencies = [
+
+    "juniperware[cli]",
+
+]
+
+ 
+
+[project.scripts]
+
+juniper-audit = "juniper_audit.cli:app"
+
+ 
+
+[tool.setuptools]
+
+packages = ["juniper_audit", "juniper_audit.scanners", "juniper_audit.rules", "juniper_audit.reporters"]
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\__init__.py
+"""juniper-audit: Repository audit tool - structural census for codebases.
+
+ 
+
+A read-only observer that reports what exists in a codebase without opinions.
+
+Deterministic. Snapshot-based. Truth extraction.
+
+"""
+
+ 
+
+__version__ = "0.1.0"
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\__main__.py
+"""Allow running as: python -m juniper_audit"""
+
+ 
+
+from .cli import app
+
+ 
+
+if __name__ == "__main__":
+
+    app()
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\models.py
+"""Core data models for audit results.
+
+ 
+
+These models represent the structural census of a codebase - what exists,
+
+where it exists, and metadata about it. No opinions, just facts.
+
+"""
+
+ 
+
+from dataclasses import dataclass, field
+
+from datetime import datetime, timezone
+
+from enum import Enum
+
+from pathlib import Path
+
+from typing import Any
+
+ 
+
+ 
+
+class Severity(Enum):
+
+    """Severity levels for findings."""
+
+ 
+
+    CRITICAL = "critical"  # Must fix, blocks deployment
+
+    ERROR = "error"  # Should fix, significant issue
+
+    WARNING = "warning"  # Consider fixing, potential issue
+
+    INFO = "info"  # Informational, no action needed
+
+Show full diff (235 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Building core scanner
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\scanners\__init__.py
+"""Scanners for extracting information from codebases."""
+
+ 
+
+from .base import BaseScanner
+
+from .file_scanner import FileScanner
+
+from .python_scanner import PythonScanner
+
+ 
+
+__all__ = ["BaseScanner", "FileScanner", "PythonScanner"]
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\scanners\base.py
+"""Base scanner interface."""
+
+ 
+
+from abc import ABC, abstractmethod
+
+from pathlib import Path
+
+from typing import Any
+
+ 
+
+from ..models import ScanResult
+
+ 
+
+ 
+
+class BaseScanner(ABC):
+
+    """Abstract base class for all scanners.
+
+ 
+
+    Scanners are responsible for extracting specific types of information
+
+    from a codebase. They are composable - multiple scanners can be run
+
+    on the same codebase to build a complete picture.
+
+    """
+
+ 
+
+    def __init__(
+
+        self,
+
+        exclude_patterns: list[str] | None = None,
+
+Show full diff (107 more lines)
+bring any of the tools from Synara over to here that you think would be valuable!!
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\scanners\file_scanner.py
+"""Basic file scanner - discovers files and collects metadata."""
+
+ 
+
+from datetime import datetime, timezone
+
+from pathlib import Path
+
+ 
+
+from ..models import FileInfo, ScanResult
+
+ 
+
+ 
+
+# Language detection by extension
+
+LANGUAGE_MAP = {
+
+    ".py": "python",
+
+    ".js": "javascript",
+
+    ".ts": "typescript",
+
+    ".tsx": "typescript",
+
+    ".jsx": "javascript",
+
+    ".go": "go",
+
+    ".rs": "rust",
+
+    ".java": "java",
+
+    ".kt": "kotlin",
+
+    ".rb": "ruby",
+
+Show full diff (151 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\scanners\python_scanner.py
+"""Python-specific scanner using AST analysis."""
+
+ 
+
+import ast
+
+from pathlib import Path
+
+ 
+
+from ..models import (
+
+    FunctionInfo,
+
+    ImportInfo,
+
+    Location,
+
+    ModelInfo,
+
+    ScanResult,
+
+)
+
+ 
+
+ 
+
+class PythonScanner:
+
+    """Scans Python files using AST to extract structural information.
+
+ 
+
+    Extracts:
+
+    - Class definitions (models)
+
+    - Function definitions
+
+Show full diff (203 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Creating rule system
+ Build reporters (text, JSON, markdown)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+Let me read the Synara invariant checker patterns to adapt them:
+
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\invariant\patterns.py
+Read 246 lines
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\invariant\checker.py
+Read 236 lines
+Excellent! Now let me create a generic rule system based on this pattern, and then the reporters:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules\__init__.py
+"""Rule system for defining audit checks."""
+
+ 
+
+from .base import Rule, RuleSet
+
+from .checker import RuleChecker
+
+from .builtin import PYTHON_RULES, DJANGO_RULES, GENERAL_RULES, ALL_BUILTIN_RULES
+
+ 
+
+__all__ = [
+
+    "Rule",
+
+    "RuleSet",
+
+    "RuleChecker",
+
+    "PYTHON_RULES",
+
+    "DJANGO_RULES",
+
+    "GENERAL_RULES",
+
+    "ALL_BUILTIN_RULES",
+
+]
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules\base.py
+"""Base classes for the rule system.
+
+ 
+
+Rules define patterns to detect in codebases. They can be:
+
+- Regex-based (fast, text matching)
+
+- AST-based (slower, structural matching)
+
+- Custom (arbitrary Python logic)
+
+ 
+
+Rules are organized into RuleSets for easy management.
+
+"""
+
+ 
+
+import re
+
+from dataclasses import dataclass, field
+
+from enum import Enum
+
+from pathlib import Path
+
+from typing import Callable, Any
+
+ 
+
+from ..models import Severity, FindingCategory, Finding, Location
+
+ 
+
+ 
+
+class RuleType(Enum):
+
+Show full diff (194 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules\builtin.py
+"""Built-in rules for common patterns.
+
+ 
+
+These are generic rules that work across most Python projects.
+
+Project-specific rules should be defined in a config file.
+
+"""
+
+ 
+
+from ..models import Severity, FindingCategory
+
+from .base import Rule, RuleSet, RuleType
+
+ 
+
+ 
+
+# =============================================================================
+
+# GENERAL PYTHON RULES
+
+# =============================================================================
+
+ 
+
+PYTHON_RULES = RuleSet(
+
+    name="python",
+
+    description="General Python best practices and patterns",
+
+    rules=[
+
+        Rule(
+
+            id="PY-001",
+
+Show full diff (259 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules\checker.py
+"""Rule checker - applies rules to files and collects findings."""
+
+ 
+
+from pathlib import Path
+
+ 
+
+from ..models import Finding, ScanResult
+
+from .base import Rule, RuleSet
+
+ 
+
+ 
+
+class RuleChecker:
+
+    """Applies rules to files and collects findings.
+
+ 
+
+    The checker is the engine that runs rules against content.
+
+    It handles file discovery, content reading, and aggregating results.
+
+    """
+
+ 
+
+    def __init__(
+
+        self,
+
+        rules: list[Rule] | None = None,
+
+        rulesets: list[RuleSet] | None = None,
+
+        exclude_patterns: list[str] | None = None,
+
+Show full diff (110 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Building reporters
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters\__init__.py
+"""Report generators for audit results."""
+
+ 
+
+from .base import BaseReporter
+
+from .text import TextReporter
+
+from .json_reporter import JsonReporter
+
+from .markdown import MarkdownReporter
+
+from .sarif import SarifReporter
+
+ 
+
+__all__ = [
+
+    "BaseReporter",
+
+    "TextReporter",
+
+    "JsonReporter",
+
+    "MarkdownReporter",
+
+    "SarifReporter",
+
+]
+
+ 
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters\base.py
+"""Base reporter interface."""
+
+ 
+
+from abc import ABC, abstractmethod
+
+from pathlib import Path
+
+ 
+
+from ..models import ScanResult
+
+ 
+
+ 
+
+class BaseReporter(ABC):
+
+    """Abstract base class for all reporters.
+
+ 
+
+    Reporters transform ScanResult into various output formats.
+
+    """
+
+ 
+
+    @abstractmethod
+
+    def generate(self, result: ScanResult) -> str:
+
+        """Generate a report from the scan result.
+
+ 
+
+        Args:
+
+            result: The scan result to report on
+
+Show full diff (16 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters\text.py
+"""Text reporter for terminal output."""
+
+ 
+
+from ..models import ScanResult, Severity, FindingCategory
+
+ 
+
+ 
+
+# Severity indicators (ASCII-safe for Windows compatibility)
+
+SEVERITY_ICONS = {
+
+    Severity.CRITICAL: "[!!]",
+
+    Severity.ERROR: "[x]",
+
+    Severity.WARNING: "[!]",
+
+    Severity.INFO: "[i]",
+
+}
+
+ 
+
+SEVERITY_COLORS = {
+
+    Severity.CRITICAL: "red",
+
+    Severity.ERROR: "red",
+
+    Severity.WARNING: "yellow",
+
+    Severity.INFO: "cyan",
+
+}
+
+ 
+
+Show full diff (109 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters\json_reporter.py
+"""JSON reporter for programmatic output and snapshots."""
+
+ 
+
+import json
+
+from pathlib import Path
+
+ 
+
+from ..models import ScanResult
+
+ 
+
+ 
+
+class JsonReporter:
+
+    """Generates JSON reports for programmatic use.
+
+ 
+
+    JSON reports are useful for:
+
+    - Saving snapshots to compare over time
+
+    - Integration with other tools
+
+    - CI/CD pipelines
+
+    - Data analysis
+
+    """
+
+ 
+
+    def __init__(self, indent: int = 2, include_all: bool = False):
+
+        """Initialize the reporter.
+
+Show full diff (38 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters\markdown.py
+"""Markdown reporter for documentation and sharing."""
+
+ 
+
+from ..models import ScanResult, Severity
+
+ 
+
+ 
+
+class MarkdownReporter:
+
+    """Generates Markdown reports for documentation.
+
+ 
+
+    Markdown reports are useful for:
+
+    - Including in PRs/MRs
+
+    - Documentation
+
+    - Client reports
+
+    - Wiki pages
+
+    """
+
+ 
+
+    def __init__(self, include_toc: bool = True, include_models: bool = False):
+
+        """Initialize the reporter.
+
+ 
+
+        Args:
+
+            include_toc: Include table of contents
+
+Show full diff (139 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\reporters\sarif.py
+"""SARIF reporter for CI/CD integration.
+
+ 
+
+SARIF (Static Analysis Results Interchange Format) is an OASIS standard
+
+supported by GitHub Actions, GitLab, Azure DevOps, and other CI systems.
+
+ 
+
+https://sarifweb.azurewebsites.net/
+
+"""
+
+ 
+
+import json
+
+from pathlib import Path
+
+ 
+
+from ..models import ScanResult, Severity
+
+from ..rules.builtin import get_all_rules
+
+ 
+
+ 
+
+class SarifReporter:
+
+    """Generates SARIF format reports for CI integration.
+
+ 
+
+    SARIF reports enable:
+
+    - GitHub Code Scanning alerts
+
+Show full diff (121 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Creating CLI
+ Add config file support for custom rules
+ Write documentation
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\cli.py
+"""CLI interface for juniper-audit."""
+
+ 
+
+from pathlib import Path
+
+ 
+
+import typer
+
+ 
+
+from juniperware.cli import create_app, print_success, print_error, print_warning, print_info, print_table, console
+
+from juniperware.core import setup_logging, get_logger
+
+ 
+
+from .models import Severity
+
+from .scanners.file_scanner import FileScanner
+
+from .scanners.python_scanner import PythonScanner
+
+from .rules import RuleChecker, ALL_BUILTIN_RULES, get_all_rules
+
+from .reporters import TextReporter, JsonReporter, MarkdownReporter, SarifReporter
+
+ 
+
+app = create_app("juniper-audit", help="Repository audit tool - structural census for codebases")
+
+logger = get_logger("audit")
+
+ 
+
+ 
+
+@app.callback()
+
+Show full diff (427 more lines)
+Now let's install and test it:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install -e 'C:\Users\ewolt\juniperware\tooling\tools\juniper_audit'"
+Successfully built juniper-audit
+Installing collected packages: juniper-audit
+Successfully installed juniper-audit-0.1.0
+... +30 lines
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-audit.exe' --help"
+Exit code 1
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-audit.exe\__main__.py", line 2, in <module>
+    from juniper_audit.cli import app
+  File "C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\cli.py", line 13, in <module>
+    from .rules import RuleChecker, ALL_BUILTIN_RULES, get_all_rules
+ImportError: cannot import name 'get_all_rules' from 'juniper_audit.rules' (C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules\__init__.py)
+Read
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules\__init__.py
+Read 20 lines
+Edit
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\juniper_audit\rules\__init__.py
+ 
+
+from .base import Rule, RuleSet
+
+from .checker import RuleChecker
+
+from .builtin import PYTHON_RULES, DJANGO_RULES, GENERAL_RULES, ALL_BUILTIN_RULES
+
+ 
+
+__all__ = [
+
+    "Rule",
+
+    "RuleSet",
+
+    "RuleChecker",
+
+    "PYTHON_RULES",
+
+    "DJANGO_RULES",
+
+    "GENERAL_RULES",
+
+    "ALL_BUILTIN_RULES",
+
+from .builtin import (
+
+    PYTHON_RULES,
+
+    DJANGO_RULES,
+
+    GENERAL_RULES,
+
+    ALL_BUILTIN_RULES,
+
+    get_all_rules,
+
+    get_rules_by_tag,
+
+Show full diff (15 more lines)
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-audit.exe' --help"
+ Usage: juniper-audit [OPTIONS] COMMAND [ARGS]...                              
+                                                                               
+ Repository audit tool - structural census for codebases                       
+                                                                               
++- Options -------------------------------------------------------------------+
+| --verbose             -v        Show debug output                           |
+| --install-completion            Install completion for the current shell.   |
+| --show-completion               Show completion for the current shell, to   |
+|                                 copy it or customize the installation.      |
+| --help                          Show this message and exit.                 |
++-----------------------------------------------------------------------------+
++- Commands ------------------------------------------------------------------+
+| scan        Scan a codebase and report findings.                            |
+| rules       List available audit rules.                                     |
+| rulesets    List available rule sets.                                       |
+| inventory   Show inventory of what exists in a codebase.                    |
+| compare     Compare two audit snapshots to see what changed.                |
++-----------------------------------------------------------------------------+
+Let's test it on the tooling directory itself:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-audit.exe' rules"
+                             Available Rules (19)                              
++-----------------------------------------------------------------------------+
+| Id      | Severity | Name                      | Tags                       |
+|---------+----------+---------------------------+----------------------------|
+| DJ-006  | error    | DEBUG = True              | django, security, settings |
+| DJ-007  | error    | Hardcoded SECRET_KEY      | django, security, settings |
+| DJ-008  | error    | ALLOWED_HOSTS with *      | django, security, settings |
+| PY-006  | error    | Hardcoded password/secret | security                   |
+| DJ-004  | info     | Model without __str__     | django, models             |
+| DJ-005  | info     | Missing related_name      | django, models             |
+| GEN-001 | info     | Long file                 | organization,              |
+|         |          |                           | maintainability            |
+| GEN-002 | info     | No docstring              | documentation              |
+| GEN-003 | info     | Magic number              | readability                |
+| PY-004  | info     | Print statement           | debugging, logging         |
+|         |          | (debugging)               |                            |
+| PY-005  | info     | TODO comment              | comments, technical-debt   |
+| PY-007  | info     | Assert in production code | reliability                |
+| PY-008  | info     | Commented out code        | cleanup, technical-debt    |
+| DJ-001  | warning  | Signal for business logic | django, signals,           |
+|         |          |                           | architecture               |
+| DJ-002  | warning  | Signal connect()          | django, signals,           |
+|         |          |                           | architecture               |
+| DJ-003  | warning  | Raw SQL query             | django, security, sql      |
+| PY-001  | warning  | Bare except               | exceptions, best-practice  |
+| PY-002  | warning  | Mutable default argument  | gotcha, best-practice      |
+| PY-003  | warning  | Star import               | imports, readability       |
++-----------------------------------------------------------------------------+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-audit.exe' scan C:\Users\ewolt\juniperware\tooling\libs --min-severity warning"
+======================================================================
+AUDIT REPORT: C:\Users\ewolt\juniperware\tooling\libs
+Scan Time: 2026-01-07 01:12:15 UTC
+======================================================================
+
+SUMMARY
+----------------------------------------
+  Files scanned:    18
+  Total lines:      1,237
+  Models found:     9
+  Functions found:  15
+  Total findings:   1
+
+FINDINGS BY SEVERITY
+----------------------------------------
+  [!!] CRITICAL   0
+   ERROR      0
+  [!] WARNING    1
+   INFO       0
+
+FINDINGS
+----------------------------------------
+
+[!] WARNING (1)
+
+  DJ-003: Raw SQL query detected
+    - C:\Users\ewolt\juniperware\tooling\libs\juniperware\db\base.py:62
+      > .execute("
+    Suggestion: Use ORM queries when possible; ensure parameterized queries if 
+raw SQL is needed
+
+======================================================================
+STATUS: PASSED
+======================================================================
+2026-01-06 20:12:15 | INFO     | juniperware.audit | Scanning C:\Users\ewolt\juniperware\tooling\libs
+Excellent! Let's test the inventory command and a full scan:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-audit.exe' inventory C:\Users\ewolt\juniperware\tooling\libs --what models"
+                                  Models (9)                                   
++-----------------------------------------------------------------------------+
+| Name                 | Location                | Bases             | Fields |
+|----------------------+-------------------------+-------------------+--------|
+| JuniperApp           | juniperware\cli\app.py  | typer.Typer       | 0      |
+| Settings             | juniperware\core\confi  | BaseSettings      | 7      |
+| JsonFormatter        | juniperware\core\loggi  | logging.Formatter | 0      |
+| Base                 | juniperware\db\base.py  | DeclarativeBase   | 3      |
+| NameDescriptionMixin | juniperware\db\mixins.  | -                 | 2      |
+| SoftDeleteMixin      | juniperware\db\mixins.  | -                 | 1      |
+| SlugMixin            | juniperware\db\mixins.  | -                 | 1      |
+| StatusMixin          | juniperware\db\mixins.  | -                 | 1      |
+| OrderMixin           | juniperware\db\mixins.  | -                 | 1      |
++-----------------------------------------------------------------------------+
+Now let's test a scan that outputs JSON to a file (for snapshot comparison):
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-audit.exe' scan C:\Users\ewolt\juniperware\tooling\libs --format json --output C:\Users\ewolt\juniperware\tooling\libs-audit.json"
+[+] Report written to C:\Users\ewolt\juniperware\tooling\libs-audit.json
+ Files scanned: 18
+ Findings: 477
+2026-01-06 20:12:28 | INFO     | juniperware.audit | Scanning C:\Users\ewolt\juniperware\tooling\libs
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Writing documentation
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_audit\README.md
+# juniper-audit
+
+ 
+
+A repository audit tool - structural census for codebases.
+
+ 
+
+**Philosophy**: Read-only. Deterministic. Snapshot-based. No opinions beyond what you declare.
+
+ 
+
+## Quick Start
+
+ 
+
+```powershell
+
+# Scan current directory
+
+juniper-audit scan .
+
+ 
+
+# Scan with specific output format
+
+juniper-audit scan . --format markdown --output report.md
+
+ 
+
+# See available rules
+
+juniper-audit rules
+
+ 
+
+# Get an inventory of what exists
+
+juniper-audit inventory .
+
+Show full diff (265 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+Let me clean up that test file I created:
+
+Bash
+powershell -Command "Remove-Item 'C:\Users\ewolt\juniperware\tooling\libs-audit.json' -Force"
+(No content)
+Done! Here's what we've built:
+
+juniper-audit Summary
+A structural census tool for codebases - adapted from the Synara invariant checker patterns, but made generic and extensible.
+
+What It Does
+Command	Purpose
+scan	Run rules against code, output findings in multiple formats
+rules	List available rules, filter by tag/severity
+rulesets	Show rule collections (python, django, general)
+inventory	Census of what exists: files, models, functions, imports
+compare	Diff two snapshots to see what changed over time
+Output Formats
+Text - Terminal-friendly with severity icons
+JSON - Snapshots for diffing, programmatic use
+Markdown - Documentation, PRs, client reports
+SARIF - CI/CD integration (GitHub, GitLab, Azure DevOps)
+Architecture (adapted from Synara)
+juniper_audit/
+├── models.py           # Core data structures (Finding, ScanResult, etc.)
+├── scanners/           # File discovery, Python AST analysis
+├── rules/              # Rule system with built-in checks
+│   ├── base.py         # Rule/RuleSet classes
+│   ├── builtin.py      # 19 built-in rules (Python, Django, general)
+│   └── checker.py      # Engine that applies rules
+├── reporters/          # Output generators
+│   ├── text.py
+│   ├── json_reporter.py
+│   ├── markdown.py
+│   └── sarif.py
+└── cli.py              # Typer CLI
+
+What's Left (Future Iterations)
+Config file support - Load custom rules from YAML/TOML
+More language scanners - JavaScript/TypeScript, Go, etc.
+Pattern library - More built-in rules for common frameworks
+Graph analysis - Dependency trees, import maps
+The foundation is solid - you can now run juniper-audit scan on any Python codebase and get a structural census + rule violations. Want to test it on that 6800-file Django project?
+
+Before we do is there anything in the synara tooling folder I gave you (C:\Users\ewolt.claude-worktrees\synara_qms\tools) work bringing over to here? Can we bring the selfmigrate and canon tools over to here as well? You'll like those -- those two are cool.
+
+Let me take a closer look at those two tools specifically to understand them better before adapting them:
+
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\safemigrate\cli.py
+Read 220 lines
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\safemigrate\models.py
+Read 236 lines
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\safemigrate\ast_editor.py
+Read 245 lines
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\safemigrate\executor.py
+Read 284 lines
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\canon\cli.py
+Read 560 lines
+These are fantastic tools. Let me read a few more canon files to understand the full picture:
+
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\canon\parser.py
+Read 552 lines
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\canon\ast.py
+Read 201 lines
+These are excellent tools. Let me give you my assessment:
+
+Tools Worth Bringing Over
+1. SafeMigrate (juniper-migrate)
+What it does: YAML-driven Django model schema changes with AST editing, backup/rollback
+
+Why it's valuable:
+
+Plan/apply pattern with dry-run
+Automatic backups before changes
+AST-based editing (preserves formatting)
+YAML specifications for changes
+Genericization needed:
+
+Make it work for any Python classes, not just Django models
+Support multiple frameworks (SQLAlchemy, Pydantic, dataclasses)
+Keep Django as one "flavor"
+2. Canon (juniper-canon)
+What it does: A DSL for defining technical standards/requirements with validation, dependency graphs, compliance mapping
+
+Why it's valuable:
+
+Your own DSL for documenting standards
+Cross-reference validation
+Dependency graph with cycle detection
+Compliance matrix generation (ISO, SOC2, etc.)
+Requirement extraction with RFC 2119 keywords
+This is a killer tool for consulting - lets you define invariants in a structured way that feeds other tools.
+
+Recommended Approach
+juniper-canon - Bring over mostly as-is but convert Click → Typer for consistency
+juniper-migrate - Generalize for Python classes (keep Django as one mode)
+Should I start with one of these? Canon seems foundational since it defines the rules that audit and other tools can reference. SafeMigrate is more immediately practical for Django work.
+
+Which would you like first?
+
+Yes make generalizable
+Also generalizable
+Start where you would like :) this is fantastic
+
+I'll continue with bringing over the SafeMigrate and Canon tools. Let me start with juniper-migrate (SafeMigrate generalized) since it's immediately practical and has clear patterns to adapt.
+
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Creating juniper-migrate package structure
+ Build generalized AST editor for Python classes
+ Create change specification models
+ Build executor with plan/apply/rollback
+ Create CLI for juniper-migrate
+ Create juniper-canon package structure
+ Port Canon lexer and parser
+ Build Canon AST and validators
+ Create CLI for juniper-canon
+Bash
+mkdir -p "C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\juniper_migrate"
+(No content)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\pyproject.toml
+[build-system]
+
+requires = ["setuptools>=61.0", "wheel"]
+
+build-backend = "setuptools.build_meta"
+
+ 
+
+[project]
+
+name = "juniper-migrate"
+
+version = "0.1.0"
+
+description = "Safe Python code migration tool with AST editing, backup, and rollback"
+
+readme = "README.md"
+
+requires-python = ">=3.11"
+
+license = {text = "MIT"}
+
+authors = [
+
+    {name = "Juniperware"}
+
+]
+
+classifiers = [
+
+    "Development Status :: 3 - Alpha",
+
+    "Environment :: Console",
+
+    "Intended Audience :: Developers",
+
+    "License :: OSI Approved :: MIT License",
+
+    "Programming Language :: Python :: 3",
+
+Show full diff (32 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\juniper_migrate\__init__.py
+"""
+
+Juniper Migrate - Safe Python code migration tool.
+
+ 
+
+Provides AST-based code modification with:
+
+- Change specification via YAML
+
+- Plan/preview before applying
+
+- Automatic backup creation
+
+- Rollback support
+
+- Validation of generated code
+
+"""
+
+ 
+
+__version__ = "0.1.0"
+
+ 
+
+from .models import (
+
+    ChangeType,
+
+    ChangeSpec,
+
+    ChangeSet,
+
+    FieldSpec,
+
+    ClassSpec,
+
+    MethodSpec,
+
+Show full diff (20 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\juniper_migrate\__main__.py
+"""Allow running as python -m juniper_migrate."""
+
+from .cli import app
+
+ 
+
+if __name__ == "__main__":
+
+    app()
+
+ 
+
+Now let me create the models - generalized from SafeMigrate to work with any Python classes:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\juniper_migrate\models.py
+"""
+
+Data models for Juniper Migrate.
+
+ 
+
+Generalized from Django-specific migrations to support any Python code changes.
+
+"""
+
+ 
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from enum import Enum
+
+from pathlib import Path
+
+from typing import Any, Optional
+
+ 
+
+ 
+
+class ChangeType(Enum):
+
+    """Types of code changes supported."""
+
+    # Class-level changes
+
+    ADD_CLASS = "add_class"
+
+    REMOVE_CLASS = "remove_class"
+
+    RENAME_CLASS = "rename_class"
+
+ 
+
+Show full diff (431 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Create juniper-migrate package structure
+ Create change specification models
+ Building generalized AST editor
+ Build executor with plan/apply/rollback
+ Create CLI for juniper-migrate
+ Create juniper-canon package structure
+ Port Canon lexer and parser
+ Build Canon AST and validators
+ Create CLI for juniper-canon
+Now let me build the generalized AST editor:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\juniper_migrate\ast_editor.py
+"""
+
+AST Editor for Juniper Migrate.
+
+ 
+
+Provides safe AST-based code modification with validation.
+
+Generalized to work with any Python code, not just Django models.
+
+"""
+
+ 
+
+from __future__ import annotations
+
+import ast
+
+import re
+
+from pathlib import Path
+
+from typing import Optional
+
+ 
+
+from .models import (
+
+    ChangeSpec, ChangeType, EditResult, FieldSpec, MethodSpec, ClassSpec
+
+)
+
+ 
+
+ 
+
+class ASTEditor:
+
+    """
+
+Show full diff (743 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Create juniper-migrate package structure
+ Create change specification models
+ Build generalized AST editor for Python classes
+ Building executor
+ Create CLI for juniper-migrate
+ Create juniper-canon package structure
+ Port Canon lexer and parser
+ Build Canon AST and validators
+ Create CLI for juniper-canon
+Now let me build the executor with plan/apply/rollback:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\juniper_migrate\executor.py
+"""
+
+Migration Executor for Juniper Migrate.
+
+ 
+
+Orchestrates the migration process:
+
+1. Parse change specification
+
+2. Validate changes
+
+3. Create backup
+
+4. Apply changes
+
+5. Validate result
+
+6. Rollback on error
+
+"""
+
+ 
+
+from __future__ import annotations
+
+import shutil
+
+from datetime import datetime
+
+from pathlib import Path
+
+from typing import Optional
+
+import ast
+
+ 
+
+from .models import ChangeSet, ChangeSpec, MigrationPlan, MigrationResult, EditResult
+
+Show full diff (321 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Create juniper-migrate package structure
+ Create change specification models
+ Build generalized AST editor for Python classes
+ Build executor with plan/apply/rollback
+ Creating CLI for juniper-migrate
+ Create juniper-canon package structure
+ Port Canon lexer and parser
+ Build Canon AST and validators
+ Create CLI for juniper-canon
+Now let me create the CLI:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\juniper_migrate\cli.py
+"""
+
+CLI for Juniper Migrate.
+
+ 
+
+Commands:
+
+- plan: Preview changes without applying
+
+- apply: Apply a migration
+
+- rollback: Restore from backup
+
+- status: Show backup status
+
+- validate: Check file syntax
+
+- init: Create example YAML files
+
+"""
+
+ 
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from typing import Optional
+
+import json
+
+ 
+
+import typer
+
+from rich.console import Console
+
+from rich.panel import Panel
+
+Show full diff (413 more lines)
+Now let me create the README and test the installation:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate\README.md
+# Juniper Migrate
+
+ 
+
+Safe Python code migration tool with AST editing, backup, and rollback support.
+
+ 
+
+## Overview
+
+ 
+
+Juniper Migrate helps you make safe, repeatable changes to Python code through:
+
+ 
+
+- **YAML-based change specifications** - Define changes declaratively
+
+- **AST-based editing** - Accurate code modification using Python's AST
+
+- **Automatic backups** - Every change creates a timestamped backup
+
+- **Rollback support** - Restore from any backup with one command
+
+- **Syntax validation** - All changes are validated before and after
+
+- **Dry-run mode** - Preview changes without applying them
+
+ 
+
+## Installation
+
+ 
+
+```bash
+
+cd tools/juniper_migrate
+
+pip install -e .
+
+Show full diff (379 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Create juniper-migrate package structure
+ Create change specification models
+ Build generalized AST editor for Python classes
+ Build executor with plan/apply/rollback
+ Create CLI for juniper-migrate
+ Creating juniper-canon package structure
+ Port Canon lexer and parser
+ Build Canon AST and validators
+ Create CLI for juniper-canon
+Now let me install juniper-migrate and then move on to juniper-canon:
+
+Bash
+powershell -Command "cd 'C:\Users\ewolt\juniperware\tooling\tools\juniper_migrate' ; & 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install -e . 2>&1"
+Successfully built juniper-migrate
+Installing collected packages: juniper-migrate
+Successfully installed juniper-migrate-0.1.0
+... +28 lines
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-migrate.exe' --help 2>&1"
+| cleanup    Remove old backup files.                                         |
+| init       Create example YAML migration files.                             |
++-----------------------------------------------------------------------------+
+... +16 lines
+Excellent! Now let me read more of the Canon tool to understand its structure better and then port it:
+
+Read
+C:\Users\ewolt\.claude-worktrees\synara_qms\tools\canon\lexer.py
+Read 423 lines
+Now let me create juniper-canon. This will be a generalized standards/specification management tool:
+
+Bash
+mkdir -p "C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon"
+(No content)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\pyproject.toml
+[build-system]
+
+requires = ["setuptools>=61.0", "wheel"]
+
+build-backend = "setuptools.build_meta"
+
+ 
+
+[project]
+
+name = "juniper-canon"
+
+version = "0.1.0"
+
+description = "Standards and specification management DSL with validation and export"
+
+readme = "README.md"
+
+requires-python = ">=3.11"
+
+license = {text = "MIT"}
+
+authors = [
+
+    {name = "Juniperware"}
+
+]
+
+classifiers = [
+
+    "Development Status :: 3 - Alpha",
+
+    "Environment :: Console",
+
+    "Intended Audience :: Developers",
+
+    "License :: OSI Approved :: MIT License",
+
+    "Programming Language :: Python :: 3",
+
+Show full diff (33 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\__init__.py
+"""
+
+Juniper Canon - Standards and specification management.
+
+ 
+
+A DSL for defining, validating, and exporting technical standards,
+
+requirements, and specifications.
+
+ 
+
+Features:
+
+- Human-readable DSL for standards definition
+
+- Requirement tracking with RFC 2119 keywords
+
+- Cross-reference validation
+
+- Multiple export formats (Markdown, HTML, JSON, YAML)
+
+- Relationship mapping between standards
+
+"""
+
+ 
+
+__version__ = "0.1.0"
+
+ 
+
+from .ast import (
+
+    Standard,
+
+    Section,
+
+    Requirement,
+
+Show full diff (53 more lines)
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\__main__.py
+"""Allow running as python -m juniper_canon."""
+
+from .cli import app
+
+ 
+
+if __name__ == "__main__":
+
+    app()
+
+ 
+
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Create juniper-migrate package structure
+ Create change specification models
+ Build generalized AST editor for Python classes
+ Build executor with plan/apply/rollback
+ Create CLI for juniper-migrate
+ Create juniper-canon package structure
+ Porting Canon lexer and parser
+ Build Canon AST and validators
+ Create CLI for juniper-canon
+Now let me port the AST module (with some generalizations):
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\ast.py
+"""
+
+AST node definitions for Canon DSL.
+
+ 
+
+The AST is designed to be:
+
+1. Unambiguous - every node type has a clear purpose
+
+2. Traversable - consistent children access patterns
+
+3. Serializable - can round-trip to/from dict representation
+
+ 
+
+Generalized for any standards/specification management, not just QMS.
+
+"""
+
+ 
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from enum import Enum
+
+from typing import Any, Optional
+
+ 
+
+ 
+
+class StandardStage(Enum):
+
+    """Maturity stage of a standard."""
+
+    CONCEPT = "concept"              # What is it, why does it exist
+
+Show full diff (442 more lines)
+Now let me port the lexer:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\lexer.py
+"""
+
+Lexer for Canon DSL.
+
+ 
+
+Hand-written for clarity and control. The grammar is simple enough that
+
+a generated lexer adds more complexity than it saves.
+
+ 
+
+Token types are designed to be unambiguous - no context-dependent lexing.
+
+"""
+
+ 
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from enum import Enum, auto
+
+from typing import Iterator, Optional
+
+ 
+
+from .ast import SourceLocation
+
+ 
+
+ 
+
+class TokenType(Enum):
+
+    """All token types in Canon DSL."""
+
+    # Structure
+
+Show full diff (420 more lines)
+Now the parser:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\parser.py
+"""
+
+Parser for Canon DSL.
+
+ 
+
+Recursive descent parser that builds an AST from tokens.
+
+Designed for clarity and good error messages.
+
+ 
+
+Grammar (informal):
+
+ 
+
+    canon       = standard*
+
+    standard    = 'standard' IDENTIFIER STRING stage? '{' standard_body '}'
+
+    stage       = '[' ('concept' | 'specification' | 'implementation') ']'
+
+ 
+
+    standard_body = metadata? relationship* section* xref_block?
+
+ 
+
+    metadata    = (metadata_field NEWLINE)*
+
+    metadata_field = 'version' ':' NUMBER
+
+                   | 'status' ':' status_value
+
+                   | 'date' ':' STRING
+
+                   | 'author' ':' STRING
+
+                   | 'supersedes' ':' IDENTIFIER
+
+Show full diff (535 more lines)
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Create juniper-migrate package structure
+ Create change specification models
+ Build generalized AST editor for Python classes
+ Build executor with plan/apply/rollback
+ Create CLI for juniper-migrate
+ Create juniper-canon package structure
+ Port Canon lexer and parser
+ Build Canon AST and validators
+ Creating CLI for juniper-canon
+Now let me create the exporters module for multiple output formats and then the CLI:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\exporters.py
+"""
+
+Exporters for Canon standards.
+
+ 
+
+Convert parsed standards to various output formats.
+
+"""
+
+ 
+
+from __future__ import annotations
+
+import json
+
+from pathlib import Path
+
+from typing import Optional, Any
+
+ 
+
+from .ast import Standard, Section, Canon, Requirement, AntiPattern
+
+ 
+
+ 
+
+class BaseExporter:
+
+    """Base class for all exporters."""
+
+ 
+
+    def export_standard(self, standard: Standard) -> str:
+
+        """Export a single standard."""
+
+        raise NotImplementedError
+
+Show full diff (307 more lines)
+Now the CLI:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\cli.py
+"""
+
+CLI for Juniper Canon.
+
+ 
+
+Commands:
+
+- parse: Parse and validate .canon files
+
+- export: Export to various formats (markdown, json, yaml, html)
+
+- validate: Validate a standard or canon
+
+- list: List standards in a canon
+
+- requirements: List all requirements
+
+- init: Create example .canon files
+
+"""
+
+ 
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from typing import Optional
+
+import sys
+
+ 
+
+import typer
+
+from rich.console import Console
+
+from rich.panel import Panel
+
+Show full diff (511 more lines)
+Now let me add the README and install:
+
+Write
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\README.md
+# Juniper Canon
+
+ 
+
+Standards and specification management DSL with validation and export.
+
+ 
+
+## Overview
+
+ 
+
+Juniper Canon provides a domain-specific language (DSL) for defining, validating, and exporting technical standards, requirements, and specifications.
+
+ 
+
+Features:
+
+- **Human-readable DSL** for standards definition
+
+- **Requirement tracking** with RFC 2119 keywords (MUST, SHOULD, MAY)
+
+- **Anti-pattern definitions** with detection rules
+
+- **Cross-reference validation** between standards
+
+- **Multiple export formats** (Markdown, HTML, JSON, YAML)
+
+- **Relationship mapping** between standards
+
+ 
+
+## Installation
+
+ 
+
+```bash
+
+cd tools/juniper_canon
+
+Show full diff (296 more lines)
+Bash
+powershell -Command "cd 'C:\Users\ewolt\juniperware\tooling\tools\juniper_canon' ; & 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\pip.exe' install -e . 2>&1"
+Installing collected packages: jinja2, juniper-canon
+
+Successfully installed jinja2-3.1.6 juniper-canon-0.1.0
+... +29 lines
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-canon.exe' --help 2>&1"
+| validate       Validate standards for completeness and consistency.         |
+| init           Create example .canon files.                                 |
++-----------------------------------------------------------------------------+
+... +16 lines
+Let me test the init command to create an example file:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-canon.exe' init --template security -o 'C:\Users\ewolt\juniperware\tooling' 2>&1"
+C:\Users\ewolt\juniperware\tooling\security.canon
+Export with: juniper-canon export 
+C:\Users\ewolt\juniperware\tooling\security.canon -f markdown
+... +3 lines
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-canon.exe' parse-cmd 'C:\Users\ewolt\juniperware\tooling\security.canon' -v 2>&1"
+'\\'
+
+[!] Parsed 0 standards with 1 errors
+... +2 lines
+There's an issue with the escape character in the template. Let me fix it:
+
+Read
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\cli.py
+Read 100 lines
+The issue is with the regex in the template. Let me fix the templates:
+
+Edit
+C:\Users\ewolt\juniperware\tooling\tools\juniper_canon\juniper_canon\cli.py
+            invariant: "no_public_endpoints()"
+
+ 
+
+        req AUTH-02: "Passwords MUST be hashed using bcrypt or argon2"
+
+            invariant: "password_hash_algorithm in ['bcrypt', 'argon2']"
+
+ 
+
+        req AUTH-03: "Sessions MUST expire after 24 hours of inactivity"
+
+    }
+
+ 
+
+    @2 "Authorization" [normative] {
+
+        "Authorization and access control requirements."
+
+ 
+
+        req AUTHZ-01: "All resources MUST check user permissions"
+
+        req AUTHZ-02: "Admin actions MUST be logged"
+
+    }
+
+ 
+
+    @3 "Data Protection" [normative] {
+
+        "Requirements for protecting sensitive data."
+
+ 
+
+        req DATA-01: "PII MUST be encrypted at rest"
+
+        req DATA-02: "All external communications MUST use TLS 1.2+"
+
+Show full diff (27 more lines)
+Now let me re-test:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-canon.exe' init --template security -o 'C:\Users\ewolt\juniperware\tooling' 2>&1"
+C:\Users\ewolt\juniperware\tooling\security.canon
+Export with: juniper-canon export 
+C:\Users\ewolt\juniperware\tooling\security.canon -f markdown
+... +3 lines
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-canon.exe' parse-cmd 'C:\Users\ewolt\juniperware\tooling\security.canon' -v 2>&1"
++-----------------------------------------------------------------------------+
+
+[+] Successfully parsed 1 standards
+... +9 lines
+Now let me test the export:
+
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-canon.exe' export 'C:\Users\ewolt\juniperware\tooling\security.canon' -f markdown 2>&1" | head -60
+# SEC-001: Security Architecture
+
+## Metadata
+
+- **Version:** 1.0
+- **Status:** draft
+- **Author:** Security Team
+
+**Stage:** specification
+
+## Relationships
+
+- **complies:** ISO-27001:2022
+
+## Table of Contents
+
+- [1. Authentication](#1-authentication)
+- [2. Authorization](#2-authorization)
+- [3. Data Protection](#3-data-protection)
+
+## 1. Authentication
+
+Authentication requirements for all system components.
+
+**AUTH-01:** All endpoints MUST require authentication
+  - Keywords: MUST
+  - Invariant: `no_public_endpoints()`
+
+**AUTH-02:** Passwords MUST be hashed using bcrypt or argon2
+  - Keywords: MUST
+
+**AUTH-03:** Sessions MUST expire after 24 hours of inactivity
+  - Keywords: MUST
+
+
+## 2. Authorization
+
+Authorization and access control requirements.
+
+**AUTHZ-01:** All resources MUST check user permissions
+  - Keywords: MUST
+
+**AUTHZ-02:** Admin actions MUST be logged
+  - Keywords: MUST
+
+
+## 3. Data Protection
+
+Requirements for protecting sensitive data.
+
+**DATA-01:** PII MUST be encrypted at rest
+  - Keywords: MUST
+
+**DATA-02:** All external communications MUST use TLS 1.2+
+  - Keywords: MUST
+
+
+### Anti-Patterns
+
+**HARDCODED-SECRETS** (critical): Secrets hardcoded in source code
+Bash
+powershell -Command "& 'C:\Users\ewolt\juniperware\tooling\.venv\Scripts\juniper-canon.exe' tree 'C:\Users\ewolt\juniperware\tooling\security.canon' 2>&1"
+Standards Canon
+`-- SEC-001 Security Architecture 
+    +-- Relationships
+    |   `-- complies: ISO-27001:2022
+    +-- @1 Authentication
+    |   +-- req AUTH-01
+    |   +-- req AUTH-02
+    |   `-- req AUTH-03
+    +-- @2 Authorization
+    |   +-- req AUTHZ-01
+    |   `-- req AUTHZ-02
+    `-- @3 Data Protection
+        +-- req DATA-01
+        +-- req DATA-02
+        `-- anti HARDCODED-SECRETS
+Update Todos
+ Create juniper-audit package structure
+ Build core scanner (file discovery + AST/regex analysis)
+ Create rule system (adaptable invariant patterns)
+ Build reporters (text, JSON, markdown, SARIF)
+ Create CLI with scan, report, rules commands
+ Add config file support for custom rules
+ Write documentation
+ Create juniper-migrate package structure
+ Create change specification models
+ Build generalized AST editor for Python classes
+ Build executor with plan/apply/rollback
+ Create CLI for juniper-migrate
+ Create juniper-canon package structure
+ Port Canon lexer and parser
+ Build Canon AST and validators
+ Create CLI for juniper-canon
+All the tools are built. Let me clean up the temp file and show a summary:
+
+Bash
+del "C:\Users\ewolt\juniperware\tooling\security.canon" 2>nul
+Exit code 127
+Bash
+powershell -Command "Remove-Item 'C:\Users\ewolt\juniperware\tooling\security.canon' -ErrorAction SilentlyContinue"
+(No content)
+Both tools have been successfully ported and generalized. Here's a summary:
+
+Tools Ported from Synara
+1. juniper-migrate (from SafeMigrate)
+Safe Python code migration tool with AST editing, backup, and rollback.
+
+Key Features:
+
+YAML-based change specifications
+16 change types (add/remove/rename classes, fields, methods, decorators, imports, lines)
+Automatic backup creation with timestamps
+Rollback support from any backup
+Syntax validation before and after changes
+Dry-run preview mode
+Works with dataclasses, Django models, Pydantic, and plain Python
+Commands:
+
+juniper-migrate plan <yaml> - Preview changes
+juniper-migrate apply <yaml> - Apply migration
+juniper-migrate rollback <backup> - Restore from backup
+juniper-migrate status - Show backup status
+juniper-migrate validate <file> - Check syntax
+juniper-migrate init - Create example YAML files
+2. juniper-canon (from Canon)
+Standards and specification management DSL with validation and export.
+
+Key Features:
+
+Human-readable DSL for defining standards
+RFC 2119 keyword extraction (MUST, SHOULD, MAY)
+Anti-pattern definitions with detection rules
+Cross-reference tracking between standards
+Multiple export formats (Markdown, JSON, YAML, HTML)
+Tree visualization of standard structure
+Validation for completeness and consistency
+Commands:
+
+juniper-canon parse-cmd <files> - Parse and validate
+juniper-canon export <files> -f <format> - Export to various formats
+juniper-canon list <files> - List all standards
+juniper-canon requirements <files> - List all requirements
+juniper-canon tree <files> - Show structure as tree
+juniper-canon validate <files> - Validate completeness
+juniper-canon init - Create example .canon files
+Both tools are installed and ready to use in your tooling environment!
+
+so this is a good stack? any other tooling?
+
+Yes, this is a solid foundation! You now have:
+
+Tool	Purpose
+juniper-audit	Repository scanning, code quality, finding issues
+juniper-migrate	Safe code modifications with backup/rollback
+juniper-canon	Standards/requirements documentation
+Suggested Additions
+Based on the Synara tools I saw and common operational excellence needs:
+
+High Value:
+
+juniper-inv (Inventory) - Track what exists across repos: models, APIs, dependencies, configs. The "structural census" you originally described.
+
+juniper-deps (Dependencies) - Audit dependencies, find outdated/vulnerable packages, license compliance. Pairs well with audit.
+
+juniper-gen (Codegen) - Generate boilerplate from templates (Synara had this). Django models, API endpoints, tests from specs.
+
+Medium Value:
+4. juniper-doc - Auto-generate documentation from code (docstrings, API schemas, model diagrams)
+
+juniper-check - Pre-commit/CI checks runner that ties audit rules to git hooks
+
+juniper-sync - Keep things in sync across repos (shared configs, standards enforcement)
+
+Nice to Have:
+7. juniper-map (from Synara's mapper) - Visualize codebase structure, dependencies between modules
+
+juniper-schema (from Synara's eventschema) - Event/message schema management if you do event-driven systems
+My Recommendation
+Start with juniper-inv next - it's the foundation for understanding what you have before you can audit/migrate/standardize it. The audit tool finds problems, but inventory tells you what exists.
+
+Want me to build any of these?

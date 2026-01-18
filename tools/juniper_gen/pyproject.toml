@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-gen"
+version = "0.1.0"
+description = "Code generation from templates - scaffold without architecting"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Juniperware"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "juniperware[cli]",
+    "jinja2>=3.1",
+    "pyyaml>=6.0",
+    "toml>=0.10",
+]
+
+[project.scripts]
+juniper-gen = "juniper_gen.cli:app"
+
+[tool.setuptools]
+packages = [
+    "juniper_gen",
+    "juniper_gen.generators",
+    "juniper_gen.templates",
+]
+package-data = {"juniper_gen.templates" = ["*.j2", "**/*.j2"]}

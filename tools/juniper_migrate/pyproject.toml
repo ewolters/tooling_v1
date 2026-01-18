@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-migrate"
+version = "0.1.0"
+description = "Safe Python code migration tool with AST editing, backup, and rollback"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Juniperware"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Code Generators",
+    "Topic :: Software Development :: Quality Assurance",
+]
+keywords = ["migration", "refactoring", "ast", "code-modification", "python"]
+
+dependencies = [
+    "typer>=0.9.0",
+    "rich>=13.0.0",
+    "pyyaml>=6.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+]
+
+[project.scripts]
+juniper-migrate = "juniper_migrate.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/juniperware/tooling"
+Documentation = "https://github.com/juniperware/tooling/tree/main/tools/juniper_migrate"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["juniper_migrate*"]

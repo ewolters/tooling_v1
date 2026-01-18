@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-pack"
+version = "0.1.0"
+description = "Bundle reusable patterns, rulesets, and templates for rapid project scaffolding"
+requires-python = ">=3.11"
+dependencies = [
+    "juniperware[cli]",
+]
+
+[project.scripts]
+juniper-pack = "juniper_pack.cli:app"
+
+[tool.setuptools]
+packages = ["juniper_pack"]

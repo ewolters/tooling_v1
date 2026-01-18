@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-check"
+version = "0.1.0"
+description = "Pre-commit and CI hooks - tie audit rules to git workflows"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Juniperware"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "juniperware[cli]",
+    "pyyaml>=6.0",
+    "toml>=0.10",
+]
+
+[project.optional-dependencies]
+audit = ["juniper-audit"]
+
+[project.scripts]
+juniper-check = "juniper_check.cli:app"
+
+[tool.setuptools]
+packages = [
+    "juniper_check",
+    "juniper_check.hooks",
+]

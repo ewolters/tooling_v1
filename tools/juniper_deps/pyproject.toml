@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "juniper-deps"
+version = "0.1.0"
+description = "Dependency auditing tool - find outdated, vulnerable, and problematic packages"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [
+    {name = "Juniperware"}
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+]
+dependencies = [
+    "juniperware[cli]",
+    "packaging>=23.0",
+    "httpx>=0.27",
+    "toml>=0.10",
+]
+
+[project.scripts]
+juniper-deps = "juniper_deps.cli:app"
+
+[tool.setuptools]
+packages = [
+    "juniper_deps",
+    "juniper_deps.checkers",
+]
